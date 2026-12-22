@@ -2,8 +2,8 @@
 // La página (/realtattoo/deposit) envía aquí y esta función pasa los datos al sistema del estudio (Apps Script) desde el servidor.
 // Así el navegador no habla con Google directamente (Safari bloquea esa redirección: "Load failed") y la dirección del sistema no se ve.
 
-// Web app de Apps Script del estudio (la de la COPIA de prueba hasta pasar al sistema real)
-const URL_SISTEMA = 'https://script.google.com/macros/s/AKfycbwG0469Qh4NDUDh73Ir_NWrK5POnMFE8h9-D3jgx4p6v8D1eijciQ9k6ocF5XCBMUA5/exec';
+// Web app de Apps Script del estudio: sistema REAL desde el 22/12/2026 (antes, la copia de prueba)
+const URL_SISTEMA = 'https://script.google.com/macros/s/AKfycbzc_P30i-d0GHEeQlPi1eVbtdA1as3-NdajIGoM4-5TObOXUAUteL2t3kOMeg3rKNst/exec';
 
 function texto(v, max) {
   return String(v == null ? '' : v).substring(0, max);
