@@ -19,14 +19,25 @@
     p.intro { color: var(--suave); margin: 0 0 18px; line-height: 1.45; }
     label { display: block; font-size: 16px; margin: 16px 0 6px; }
     small { display: block; color: var(--suave); margin-top: -2px; margin-bottom: 6px; font-size: 13px; }
-    input { width: 100%; font: inherit; font-size: 18px; padding: 12px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; color: var(--tinta); }
-    input:focus { outline: 2px solid var(--tinta); border-color: var(--tinta); }
+    input, select { width: 100%; font: inherit; font-size: 18px; padding: 12px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; color: var(--tinta); }
+    select { appearance: auto; }
+    input:focus, select:focus { outline: 2px solid var(--tinta); border-color: var(--tinta); }
     .oculto { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     button.enviar { width: 100%; font: inherit; font-size: 19px; font-weight: 600; padding: 15px; margin-top: 26px; border: 0; border-radius: 12px; background: var(--tinta); color: #fff; cursor: pointer; }
     button.enviar:disabled { opacity: .5; }
     #estado { margin-top: 16px; font-size: 17px; line-height: 1.45; }
     .ok { color: var(--ok); font-weight: 600; }
     .mal { color: var(--mal); }
+    .resumen { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 12px; line-height: 1.6; font-size: 16px; }
+    .resumen b { font-weight: 600; }
+    .dos { display: flex; gap: 10px; margin-top: 14px; }
+    .dos button { flex: 1; font: inherit; font-size: 17px; padding: 13px; border-radius: 12px; cursor: pointer; }
+    .dos .si { background: var(--tinta); color: #fff; border: 0; font-weight: 600; }
+    .dos .no { background: #fff; color: var(--tinta); border: 1px solid var(--tinta); }
+    .zelle { margin-top: 18px; padding: 16px; border: 2px solid var(--tinta); border-radius: 12px; line-height: 1.55; font-size: 17px; }
+    .zelle .numero { font-size: 24px; font-weight: 700; letter-spacing: .02em; margin: 6px 0; }
+    .zelle button { font: inherit; font-size: 15px; padding: 8px 14px; border: 1px solid var(--tinta); border-radius: 999px; background: #fff; color: var(--tinta); cursor: pointer; }
+    .zelle small { margin-top: 10px; }
     footer { margin-top: 36px; font-size: 13px; color: var(--suave); }
     footer a { color: var(--suave); }
   </style>
@@ -55,14 +66,48 @@
       <small data-t="citaAyuda"></small>
       <input id="cita" name="cita" type="datetime-local" required>
 
+      <label for="artista" data-t="artista"></label>
+      <select id="artista" name="artista" required>
+        <option value="" data-t="elige"></option>
+        <option value="Damian">Damian</option>
+        <option value="Danny">Danny</option>
+        <option value="Alejo">Alejo</option>
+        <option value="Roman">Roman</option>
+        <option value="Marco">Marco</option>
+        <option value="Beatriz">Beatriz</option>
+        <option value="-" data-t="sinArtista"></option>
+      </select>
+
+      <label for="deposito" data-t="deposito"></label>
+      <small data-t="depositoAyuda"></small>
+      <input id="deposito" name="deposito" type="number" inputmode="decimal" step="any" min="1" required>
+
       <label for="titular" data-t="titular"></label>
       <input id="titular" name="titular" autocomplete="off" required>
 
       <div class="oculto" aria-hidden="true"><label for="web">Website</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
 
-      <button class="enviar" type="submit" id="boton" data-t="enviar"></button>
+      <button class="enviar" type="submit" id="boton" data-t="revisar"></button>
       <div id="estado" role="status"></div>
     </form>
+
+    <div id="paso2" hidden>
+      <div class="resumen" id="resumen"></div>
+      <div class="dos">
+        <button type="button" class="no" id="bEditar" data-t="editar"></button>
+        <button type="button" class="si" id="bEnviar" data-t="enviar"></button>
+      </div>
+      <div id="estado2" role="status"></div>
+    </div>
+
+    <div id="paso3" hidden>
+      <div class="zelle">
+        <div id="zTexto"></div>
+        <div class="numero">(202) 948-5379</div>
+        <button type="button" id="bCopiar" data-t="copiar"></button>
+        <small id="zNota"></small>
+      </div>
+    </div>
 
     <footer><a href="/privacy" data-t="privacidad"></a></footer>
   </main>
@@ -76,16 +121,28 @@
         titulo: 'Book your deposit', intro: 'Fill this in to hold your appointment. It takes one minute.',
         nombre: 'Full name', telefono: 'Phone number', cita: 'Appointment date and time',
         citaAyuda: 'The one you agreed with us in the chat.', titular: 'Name of Zelle account',
-        enviar: 'Send', enviando: 'Sending…',
-        ok: "Thank you. We'll send you the studio's Zelle details in the chat.", error: 'It could not be sent. Please try again or message us on Instagram.',
+        artista: 'Artist', elige: 'Choose…', sinArtista: 'Not decided yet',
+        deposito: 'Deposit amount ($)', depositoAyuda: 'The amount you agreed in the chat.',
+        revisar: 'Continue', editar: 'Edit', enviar: 'Confirm and send', enviando: 'Sending…',
+        resumenTitulo: 'Please check:', rDeposito: 'Deposit', rArtista: 'Artist', rCita: 'Appointment', rTitular: 'Zelle account',
+        zelle1: 'Thank you! To hold your appointment, send ', zelle2: ' by Zelle to:', copiar: 'Copy number', copiado: 'Copied ✓',
+        zNota1: 'Pay from the Zelle account "', zNota2: '" and send the exact amount, so we can confirm it quickly.',
+        error: 'It could not be sent. Please try again or message us on Instagram.',
+        importe: 'Please check the deposit amount with the studio.',
         telefonoMal: 'Please check the phone number (10 digits).', privacidad: 'Privacy'
       },
       es: {
         titulo: 'Reserva con depósito', intro: 'Rellena esto para reservar tu cita. Es un minuto.',
         nombre: 'Nombre y apellido', telefono: 'Teléfono', cita: 'Fecha y hora de la cita',
         citaAyuda: 'La que acordaste con nosotros por el chat.', titular: 'Nombre de la cuenta de Zelle',
-        enviar: 'Enviar', enviando: 'Enviando…',
-        ok: 'Gracias. Te enviaremos los datos de Zelle del estudio por el chat.', error: 'No se pudo enviar. Inténtalo otra vez o escríbenos por Instagram.',
+        artista: 'Artista', elige: 'Elige…', sinArtista: 'Todavía no lo sé',
+        deposito: 'Depósito ($)', depositoAyuda: 'El importe que acordaste por el chat.',
+        revisar: 'Continuar', editar: 'Cambiar', enviar: 'Confirmar y enviar', enviando: 'Enviando…',
+        resumenTitulo: 'Revisa los datos:', rDeposito: 'Depósito', rArtista: 'Artista', rCita: 'Cita', rTitular: 'Cuenta de Zelle',
+        zelle1: '¡Gracias! Para reservar tu cita, envía ', zelle2: ' por Zelle a:', copiar: 'Copiar número', copiado: 'Copiado ✓',
+        zNota1: 'Paga desde la cuenta de Zelle "', zNota2: '" y envía el importe exacto, así lo confirmamos rápido.',
+        error: 'No se pudo enviar. Inténtalo otra vez o escríbenos por Instagram.',
+        importe: 'Revisa el importe del depósito con el estudio.',
         telefonoMal: 'Revisa el teléfono (10 dígitos).', privacidad: 'Privacidad'
       }
     };
@@ -106,31 +163,80 @@
       e.className = clase || '';
     }
 
+    function dinero(n) { return '$' + Number(n).toFixed(2).replace(/\.00$/, ''); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function textoCita(v) {
+      const d = new Date(v);
+      if (isNaN(d)) return v;
+      return d.toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+    let datos = null;
+
+    // Paso 1 → resumen
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (form.telefono.value.replace(/\D/g, '').length < 10) { estado(TEXTOS[lang].telefonoMal, 'mal'); return; }
-      const boton = document.getElementById('boton');
+      const importe = Math.round((Number(String(form.deposito.value).replace(/[$,\s]/g, '')) || 0) * 100) / 100;
+      if (!(importe > 0)) { estado(TEXTOS[lang].importe, 'mal'); return; }
+      estado('');
+      const T = TEXTOS[lang];
+      const artista = form.artista.value === '-' ? '' : form.artista.value;
+      datos = {
+        accion: 'formulario_online', cliente: form.cliente.value.trim(), telefono: form.telefono.value, cita: form.cita.value,
+        titular: form.titular.value.trim(), artista: artista, deposito: importe, web: form.web.value, idioma: lang
+      };
+      document.getElementById('resumen').innerHTML = '<b>' + esc(T.resumenTitulo) + '</b><br>'
+        + esc(T.rDeposito) + ': <b>' + esc(dinero(importe)) + '</b><br>'
+        + esc(T.rArtista) + ': <b>' + esc(artista || T.sinArtista) + '</b><br>'
+        + esc(T.rCita) + ': <b>' + esc(textoCita(datos.cita)) + '</b><br>'
+        + esc(T.rTitular) + ': <b>' + esc(datos.titular) + '</b>';
+      form.hidden = true;
+      document.getElementById('paso2').hidden = false;
+      document.getElementById('estado2').textContent = '';
+      window.scrollTo(0, 0);
+    });
+
+    document.getElementById('bEditar').addEventListener('click', function () {
+      document.getElementById('paso2').hidden = true;
+      form.hidden = false;
+    });
+
+    // Paso 2 → enviar
+    document.getElementById('bEnviar').addEventListener('click', function () {
+      const boton = this;
+      const e2 = document.getElementById('estado2');
       boton.disabled = true;
-      estado(TEXTOS[lang].enviando);
-      fetch(URL_ENVIO, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          accion: 'formulario_online', cliente: form.cliente.value.trim(), telefono: form.telefono.value,
-          cita: form.cita.value, titular: form.titular.value.trim(), web: form.web.value, idioma: lang
-        })
-      })
+      e2.className = '';
+      e2.textContent = TEXTOS[lang].enviando;
+      fetch(URL_ENVIO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j.ok) throw new Error(j.error || 'error');
-          form.style.display = 'none';
-          document.querySelector('p.intro').textContent = TEXTOS[lang].ok;
-          document.querySelector('p.intro').className = 'intro ok';
+          const T = TEXTOS[lang];
+          document.getElementById('paso2').hidden = true;
+          document.querySelector('p.intro').hidden = true;
+          document.getElementById('zTexto').textContent = T.zelle1 + dinero(datos.deposito) + T.zelle2;
+          document.getElementById('zNota').textContent = T.zNota1 + datos.titular + T.zNota2;
+          document.getElementById('paso3').hidden = false;
+          window.scrollTo(0, 0);
         })
         .catch(function (e) {
           boton.disabled = false;
-          estado(TEXTOS[lang].error + ' (' + (e && e.message ? e.message : 'error') + ')', 'mal');
+          const m = e && e.message ? e.message : 'error';
+          e2.className = 'mal';
+          if (m === 'importe') {
+            e2.textContent = TEXTOS[lang].importe;
+          } else {
+            e2.textContent = TEXTOS[lang].error + ' (' + m + ')';
+          }
         });
+    });
+
+    document.getElementById('bCopiar').addEventListener('click', function () {
+      const b = this;
+      const ok = function () { b.textContent = TEXTOS[lang].copiado; };
+      if (navigator.clipboard) navigator.clipboard.writeText('2029485379').then(ok).catch(function () {});
+      else ok();
     });
 
     idioma('en');

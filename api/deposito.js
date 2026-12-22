@@ -25,7 +25,8 @@ module.exports = async function (req, res) {
   // Solo se reenvían los campos del formulario, y siempre como "formulario_online"
   const datos = {
     accion: 'formulario_online', cliente: texto(d.cliente, 80), telefono: texto(d.telefono, 30), cita: texto(d.cita, 20),
-    titular: texto(d.titular, 80), web: texto(d.web, 80), idioma: d.idioma === 'es' ? 'es' : 'en'
+    titular: texto(d.titular, 80), artista: texto(d.artista, 40), deposito: texto(d.deposito, 12), web: texto(d.web, 80),
+    idioma: d.idioma === 'es' ? 'es' : 'en'
   };
   try {
     const r = await fetch(URL_SISTEMA, {
