@@ -84,6 +84,7 @@
       <input id="deposito" name="deposito" type="number" inputmode="decimal" step="any" min="1" required>
 
       <label for="titular" data-t="titular"></label>
+      <small><b data-t="titularAyuda"></b></small>
       <input id="titular" name="titular" autocomplete="off" required>
 
       <div class="oculto" aria-hidden="true"><label for="web">Website</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
@@ -121,7 +122,9 @@
       en: {
         titulo: 'Book your deposit', intro: 'Fill this in to hold your appointment. It takes one minute.',
         nombre: 'Full name', telefono: 'Phone number', cita: 'Appointment date and time',
-        citaAyuda: 'The one you agreed with us in the chat.', titular: 'Name of Zelle account',
+        citaAyuda: 'The one you agreed with us in the chat.', titular: 'Who is sending the Zelle? (first and last name)',
+        titularAyuda: 'Important: write the name on that Zelle account, not a phone number. We use it to find your payment.',
+        titularMal: 'Please write the first and last name on the Zelle account, not a phone number or email.',
         artista: 'Artist', elige: 'Choose…', sinArtista: 'Not decided yet',
         deposito: 'Deposit amount ($)', depositoAyuda: 'The amount you agreed in the chat.',
         revisar: 'Continue', editar: 'Edit', enviar: 'Confirm and send', enviando: 'Sending…',
@@ -135,7 +138,9 @@
       es: {
         titulo: 'Reserva con depósito', intro: 'Rellena esto para reservar tu cita. Es un minuto.',
         nombre: 'Nombre y apellido', telefono: 'Teléfono', cita: 'Fecha y hora de la cita',
-        citaAyuda: 'La que acordaste con nosotros por el chat.', titular: 'Nombre de la cuenta de Zelle',
+        citaAyuda: 'La que acordaste con nosotros por el chat.', titular: '¿Quién envía el Zelle? (nombre y apellido)',
+        titularAyuda: 'Importante: pon el nombre de esa cuenta de Zelle, no un teléfono. Con él encontramos tu pago.',
+        titularMal: 'Escribe el nombre y apellido de la cuenta de Zelle, no un teléfono ni un email.',
         artista: 'Artista', elige: 'Elige…', sinArtista: 'Todavía no lo sé',
         deposito: 'Depósito ($)', depositoAyuda: 'El importe que acordaste por el chat.',
         revisar: 'Continuar', editar: 'Cambiar', enviar: 'Confirmar y enviar', enviando: 'Enviando…',
@@ -179,6 +184,10 @@
       if (form.telefono.value.replace(/\D/g, '').length < 10) { estado(TEXTOS[lang].telefonoMal, 'mal'); return; }
       const importe = Math.round((Number(String(form.deposito.value).replace(/[$,\s]/g, '')) || 0) * 100) / 100;
       if (!(importe > 0)) { estado(TEXTOS[lang].importe, 'mal'); return; }
+      // El banco solo enseña el nombre de quien paga: con un teléfono o un email no se puede encontrar el Zelle (31/12)
+      const titular = form.titular.value.trim();
+      const palabras = titular.split(/\s+/).filter(function (x) { return /\p{L}{2,}/u.test(x); });
+      if (/[\d@]/.test(titular) || palabras.length < 2) { estado(TEXTOS[lang].titularMal, 'mal'); form.titular.focus(); return; }
       estado('');
       const T = TEXTOS[lang];
       const artista = form.artista.value === '-' ? '' : form.artista.value;
